@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Pneus - Sistema</title>
+    
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <style>
+        /* Estilos específicos para a transição do ícone para a foto */
+        .profile-nav-container {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        #nav-profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none; /* Escondido até ter uma foto */
+        }
+
+        /* Estilo da área de upload dentro da aba Perfil */
+        .profile-upload-area {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .user-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            cursor: pointer;
+            border: 2px dashed #2d8a4e;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .user-avatar-large img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-circle">
+                <img src="https://i.postimg.cc/Vkf6WnmM/Eco-Pneus-(1).png" alt="Logo">
+            </div>
+            <div class="header-text">
+                <h1>Eco Pneus</h1>
+                <span>Logística Reversa de Pneus</span>
+            </div>
+        </div>
+    </header>
+
+    <main id="app-content">
+        <div class="welcome-section">
+            <h2>Bem-vindo ao Sistema</h2>
+            <p>Selecione uma opção no menu abaixo para começar.</p>
+        </div>
+    </main>
+
+    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+
+    <nav class="bottom-nav">
+        <button onclick="nav('dashboard')" class="nav-item active" id="nav-dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span>Início</span>
+        </button>
+        <button onclick="nav('registrar')" class="nav-item" id="nav-registrar">
+            <i data-lucide="package-plus"></i>
+            <span>Registrar</span>
+        </button>
+        <button onclick="nav('confirmar')" class="nav-item" id="nav-confirmar">
+            <i data-lucide="shield-check"></i>
+            <span>Confirmar</span>
+        </button>
+        <button onclick="nav('relatorios')" class="nav-item" id="nav-relatorios">
+            <i data-lucide="bar-chart-3"></i>
+            <span>Relatórios</span>
+        </button>
+        
+        <button onclick="nav('perfil')" class="nav-item" id="nav-perfil">
+            <div class="profile-nav-container">
+                <i data-lucide="user" id="nav-profile-icon"></i>
+                <img id="nav-profile-img" src="" alt="Profile">
+            </div>
+            <span>Perfil</span>
+        </button>
+    </nav>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=SUA_API_KEY_AQUI&callback=initMap" async defer></script>
+    
+    <script>
+        // Configuração Firebase
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "seu-projeto.firebaseapp.com",
+            projectId: "seu-projeto",
+            storageBucket: "seu-projeto.appspot.com",
+            messagingSenderId: "0000000000",
+            appId: "1:000000000:web:000000"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Inicializar ícones da Lucide
+        lucide.createIcons();
+
+        // Lógica básica para troca de abas e upload de foto
+        function nav(aba) {
+            // Remove classe active de todos
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            // Adiciona no clicado
+            document.getElementById(`nav-${aba}`).classList.add('active');
+
+            const content = document.getElementById('app-content');
+
+            if(aba === 'perfil') {
+                content.innerHTML = `
+                    <div class="profile-upload-area">
+                        <div class="user-avatar-large" onclick="document.getElementById('fileInput').click()">
+                            <img id="preview-img" src="" style="display:none;">
+                            <i data-lucide="camera" id="camera-icon"></i>
+                        </div>
+                        <h3>Meu Perfil</h3>
+                        <p>Clique no círculo para alterar sua foto</p>
+                        <button class="btn-login" style="margin-top:20px; background:#e74c3c;" onclick="logout()">Sair do Sistema</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                // Sincroniza a pré-visualização se já existir foto no localStorage
+                const saved = localStorage.getItem('userPhoto');
+                if(saved) updateUI(saved);
+            } else {
+                content.innerHTML = `<h2>Aba ${aba.toUpperCase()}</h2><p>Conteúdo em desenvolvimento...</p>`;
+            }
+        }
+
+        // Gerenciar Upload de Imagem
+        const fileInput = document.getElementById('fileInput');
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const base64 = event.target.result;
+                    localStorage.setItem('userPhoto', base64);
+                    updateUI(base64);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function updateUI(src) {
+            // Atualiza na Nav
+            const navImg = document.getElementById('nav-profile-img');
+            const navIcon = document.getElementById('nav-profile-icon');
+            if(navImg) {
+                navImg.src = src;
+                navImg.style.display = 'block';
+                navIcon.style.display = 'none';
+            }
+
+            // Atualiza no conteúdo da página (se estiver na aba perfil)
+            const previewImg = document.getElementById('preview-img');
+            const cameraIcon = document.getElementById('camera-icon');
+            if(previewImg) {
+                previewImg.src = src;
+                previewImg.style.display = 'block';
+                cameraIcon.style.display = 'none';
+            }
+        }
+
+        // Carregar foto ao iniciar
+        window.onload = () => {
+            const saved = localStorage.getItem('userPhoto');
+            if(saved) updateUI(saved);
+        }
+    </script>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>

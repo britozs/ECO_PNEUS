@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco Pneus - Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="main-container">
+    <div class="hero-section">
+        <div class="logo-container">
+            <img src="https://i.postimg.cc/rp5Py0Rr/Eco-Pneus-2-removebg-preview.png" alt="Eco Pneus" class="logo-main">
+        </div>
+
+        <div class="hero-content">
+            <h1>Transformando pneus em novos caminhos para um <span>futuro sustentável.</span></h1>
+            <p>Conectamos geradores, transportadores e recicladoras em um sistema inteligente de coleta, rastreabilidade e destinação ambientalmente correta.</p>
+        </div>
+
+        <div class="features-row">
+            <div class="feature-card">
+                <i class="fas fa-leaf"></i>
+                <div>
+                    <strong>Sustentabilidade</strong>
+                    <span>Impacto positivo no meio ambiente</span>
+                </div>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <div>
+                    <strong>Rastreabilidade</strong>
+                    <span>Segurança e controle em todo o processo</span>
+                </div>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-certificate"></i>
+                <div>
+                    <strong>Certificados</strong>
+                    <span>Comprovação ESG e conformidade</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="auth-section">
+        <div class="login-card">
+            <div class="brand-icon">
+                <i class="fas fa-leaf"></i>
+            </div>
+            <h2>Bem-vindo ao <span>Eco Pneus</span></h2>
+            <p class="instruction">Faça login para acessar o sistema</p>
+
+            <div class="input-group">
+                <label>E-mail</label>
+                <div class="field">
+                    <i class="far fa-envelope"></i>
+                    <input type="email" id="email" placeholder="Digite seu e-mail">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Senha</label>
+                <div class="field">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="senha" placeholder="Digite sua senha">
+                    <i class="far fa-eye show-pass"></i>
+                </div>
+            </div>
+
+            <div class="options">
+                <label class="checkbox-container">
+                    <input type="checkbox"> Lembrar-me
+                </label>
+                <a href="https://wa.me/551998419053?text=Olá,%20gostaria%20de%20recuperar%20minha%20senha." class="forgot-link" target="_blank">Esqueceu sua senha?</a>
+            </div>
+
+            <button class="btn-login" onclick="login()">
+                <i class="fas fa-arrow-right"></i> Entrar
+            </button>
+
+            <div class="separator">ou</div>
+
+            <button class="btn-google" onclick="googleLogin()">
+              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+              <span>Entrar com Google</span>
+            </button>
+            <div class="signup-link-container">
+              Não tem uma conta? <a href="cria-conta.html" class="link-green">Cadastre-se aqui</a>
+            </div>
+            <div class="signup-box">
+                <div class="contact-info">
+                    <div class="phone-circle">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="contact-text">
+                        <p>Ainda não tem uma conta?</p>
+                        <a href="https://wa.me/551998419053?text=Olá!%20Tenho%20algumas%20dúvidas%20sobre%20a%20Eco%20Pneus%20e%20gostaria%20de%20mais%20informações." target="_blank">Entre em contato com a Eco Pneus</a>
+                        <span>e tire suas dúvidas.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="copyright">
+                © 2025 Eco Pneus. Todos os direitos reservados. ♻️
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+<script>
+// Mantive suas funções login(), googleLogin(), criarConta() e autenticarNoBackend() exatamente iguais.
+const firebaseConfig = {
+    apiKey: "AIzaSyCnO3B_Px9KkQUl79MVq3zcxwoxa3x87XU",
+    authDomain: "eco-pneus.firebaseapp.com",
+    projectId: "eco-pneus",
+    storageBucket: "eco-pneus.firebasestorage.app",
+    messagingSenderId: "621224107269",
+    appId: "1:621224107269:web:13cd1e804ee275621b2b6c"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+async function autenticarNoBackend(idToken) {
+    try {
+        const res = await fetch("http://localhost:3000/google-login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: idToken })
+        });
+        const data = await res.json();
+        if (data.token) {
+            localStorage.setItem("token", data.token);
+            window.location.href = "dashboard.html";
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Erro ao conectar com o servidor.");
+    }
+}
+
+// Remova ou comente a função autenticarNoBackend antiga
+
+async function login() {
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+    
+    if (!email || !senha) return alert("Preencha todos os campos");
+
+    try {
+        // O Firebase autentica o usuário
+        await firebase.auth().signInWithEmailAndPassword(email, senha);
+        
+        // Se deu certo, o Firebase mantém a sessão. Redirecionamos direto:
+        window.location.href = "dashboard.html";
+    } catch (error) {
+        console.error(error);
+        alert("Erro no login: " + error.message);
+    }
+}
+
+async function googleLogin() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+        await firebase.auth().signInWithPopup(provider);
+        // Se o login com Google funcionar, redireciona
+        window.location.href = "dashboard.html";
+    } catch (error) {
+        console.error(error);
+        alert("Erro ao entrar com Google: " + error.message);
+    }
+}
+
+async function criarConta() {
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+    if (!email || !senha) return alert("Preencha os campos.");
+    try {
+        const userCredential = await firebase.auth().createUserWithEmailAndPassword(email, senha);
+        const idToken = await userCredential.user.getIdToken();
+        alert("Conta criada!");
+        await autenticarNoBackend(idToken);
+    } catch (error) { alert(error.message); }
+}
+</script>
+
+</body>
+</html>
